@@ -1,0 +1,2090 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guitar Coach V0.3.1 Mobile</title>
+
+<style>
+:root{
+  --bg:#05090c;
+  --panel:#101922;
+  --green:#62ff91;
+  --cyan:#5edcff;
+  --yellow:#ffd967;
+  --red:#ff6677;
+  --text:#f5f8fc;
+  --muted:#92a5b6;
+}
+
+*{box-sizing:border-box}
+
+html,body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+}
+
+body{min-height:100dvh}
+
+.app{
+  width:100%;
+  padding:
+    max(7px,env(safe-area-inset-top))
+    max(8px,env(safe-area-inset-right))
+    max(8px,env(safe-area-inset-bottom))
+    max(8px,env(safe-area-inset-left));
+}
+
+.top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  margin-bottom:6px;
+}
+
+.brand{
+  font-size:15px;
+  font-weight:950;
+  white-space:nowrap;
+}
+
+.brand small{display:none}
+
+.buttons{
+  display:flex;
+  gap:5px;
+}
+
+button,input{font:inherit}
+
+button{
+  border:0;
+  border-radius:9px;
+  padding:8px 10px;
+  font-size:12px;
+  font-weight:900;
+}
+
+.primary{
+  background:var(--green);
+  color:#05210d;
+}
+
+.secondary{
+  background:#26343f;
+  color:white;
+}
+
+.danger{
+  background:#4b222b;
+  color:white;
+}
+
+.panel{
+  background:var(--panel);
+  border:1px solid #263845;
+  border-radius:13px;
+}
+
+.hud{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:4px;
+  padding:5px;
+  margin-bottom:6px;
+}
+
+.stat{
+  text-align:center;
+  background:#091118;
+  border-radius:8px;
+  padding:5px 2px;
+  min-width:0;
+}
+
+.stat b{
+  display:block;
+  color:var(--green);
+  font-size:14px;
+  line-height:1.1;
+}
+
+.stat span{
+  font-size:7px;
+  color:var(--muted);
+  font-weight:900;
+}
+
+.highway{
+  position:relative;
+  height:min(58dvh,460px);
+  min-height:300px;
+  overflow:hidden;
+  background:linear-gradient(90deg,#091117,#101b22);
+  touch-action:none;
+}
+
+.lane{
+  position:absolute;
+  left:0;
+  right:0;
+  height:16.666%;
+  border-bottom:1px solid #253844;
+}
+
+.lane:after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  top:50%;
+  height:3px;
+  background:#647784;
+}
+
+.label{
+  position:absolute;
+  left:5px;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:6;
+  width:27px;
+  height:27px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:#22313b;
+  border:1px solid #536775;
+  font-size:12px;
+  font-weight:950;
+}
+
+.playline{
+  position:absolute;
+  left:20%;
+  top:0;
+  bottom:0;
+  width:4px;
+  background:white;
+  box-shadow:0 0 14px white,0 0 28px var(--cyan);
+  z-index:5;
+}
+
+.playline:before{
+  content:"PLAY";
+  position:absolute;
+  top:5px;
+  left:50%;
+  transform:translateX(-50%);
+  background:white;
+  color:#071017;
+  border-radius:5px;
+  padding:2px 5px;
+  font-size:8px;
+  font-weight:950;
+}
+
+.block{
+  position:absolute;
+  width:50px;
+  height:38px;
+  border-radius:10px;
+  display:grid;
+  place-items:center;
+  background:var(--cyan);
+  border:2px solid #c5f3ff;
+  color:#061118;
+  font-size:20px;
+  font-weight:950;
+  z-index:4;
+  will-change:transform;
+}
+
+.block.current{
+  background:var(--yellow);
+  border-color:#fff0b0;
+}
+
+.block.hit{
+  background:var(--green);
+  border-color:#d1ffdc;
+}
+
+.block.miss{
+  background:var(--red);
+  border-color:#ffc1c8;
+}
+
+.overlay{
+  position:absolute;
+  z-index:8;
+  left:9%;
+  right:5%;
+  top:34%;
+  background:#050a0ee8;
+  padding:14px;
+  border-radius:12px;
+  text-align:center;
+  font-weight:850;
+  font-size:15px;
+}
+
+.bottom{
+  display:block;
+  margin-top:6px;
+}
+
+.card{padding:8px}
+
+.bottom>.card:nth-child(2){
+  margin-top:6px;
+}
+
+.readouts{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:4px;
+}
+
+.read{
+  text-align:center;
+  background:#091118;
+  border-radius:7px;
+  padding:5px 2px;
+  min-width:0;
+}
+
+.read small{
+  display:block;
+  color:var(--muted);
+  font-size:7px;
+  font-weight:900;
+}
+
+.read b{
+  display:block;
+  font-size:12px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.msg{
+  font-size:10px;
+  color:var(--muted);
+  margin-top:5px;
+  min-height:13px;
+}
+
+.good{color:var(--green)}
+.bad{color:var(--red)}
+
+.settings{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  flex-wrap:wrap;
+  font-size:10px;
+  color:var(--muted);
+}
+
+.settings label{
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+
+.settings label:first-child{
+  flex:1;
+  min-width:130px;
+}
+
+.settings input[type=range]{
+  width:100%;
+  max-width:180px;
+}
+
+.meter{
+  height:7px;
+  background:#27343e;
+  border-radius:99px;
+  overflow:hidden;
+  margin-top:6px;
+}
+
+.fill{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--cyan),var(--green));
+  transition:width .15s;
+}
+
+.bottom>.card:nth-child(2)>.msg{
+  display:none;
+}
+
+/* iPHONE LANDSCAPE MODE */
+
+@media (orientation:landscape) and (max-height:600px){
+
+  .app{
+    padding-top:max(4px,env(safe-area-inset-top));
+  }
+
+  .top{
+    margin-bottom:4px;
+  }
+
+  .brand{
+    font-size:12px;
+  }
+
+  .hud{
+    position:absolute;
+    z-index:20;
+    top:max(4px,env(safe-area-inset-top));
+    left:145px;
+    right:205px;
+    background:#081017dc;
+    border:0;
+    margin:0;
+    padding:3px;
+  }
+
+  .stat{
+    background:transparent;
+    padding:2px;
+  }
+
+  .stat b{
+    font-size:12px;
+  }
+
+  .stat span{
+    font-size:6px;
+  }
+
+  .highway{
+    height:calc(100dvh - 55px);
+    min-height:230px;
+    border-radius:10px;
+  }
+
+  .bottom{
+    position:absolute;
+    z-index:20;
+    left:max(12px,env(safe-area-inset-left));
+    right:max(12px,env(safe-area-inset-right));
+    bottom:max(5px,env(safe-area-inset-bottom));
+    pointer-events:none;
+  }
+
+  .bottom>.card{
+    background:#071017dc;
+    border-color:#243541;
+    pointer-events:auto;
+  }
+
+  .bottom>.card:first-child{
+    width:55%;
+    padding:5px;
+  }
+
+  .bottom>.card:nth-child(2){
+    position:absolute;
+    right:0;
+    bottom:0;
+    width:42%;
+    padding:5px;
+    margin:0;
+  }
+
+  .msg{
+    display:none;
+  }
+
+  .read{
+    padding:3px 2px;
+  }
+
+  .read b{
+    font-size:10px;
+  }
+
+  .read small{
+    font-size:6px;
+  }
+
+  .settings{
+    gap:5px;
+    font-size:8px;
+  }
+
+  .meter{
+    margin-top:3px;
+  }
+
+  .label{
+    width:23px;
+    height:23px;
+    font-size:10px;
+  }
+
+  .block{
+    width:46px;
+    height:34px;
+    font-size:18px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="app">
+
+<div class="top">
+
+<div class="brand">
+V0.3.1 MOBILE
+</div>
+
+<div class="buttons">
+
+<button
+id="start"
+class="primary">
+Start
+</button>
+
+<button
+id="pause"
+class="secondary"
+disabled>
+Pause
+</button>
+
+<button
+id="reset"
+class="danger">
+Reset
+</button>
+
+</div>
+
+</div>
+
+
+<section class="panel hud">
+
+<div class="stat">
+<b id="score">0</b>
+<span>SCORE</span>
+</div>
+
+<div class="stat">
+<b id="streak">0</b>
+<span>STREAK</span>
+</div>
+
+<div class="stat">
+<b id="accuracy">100%</b>
+<span>ACC</span>
+</div>
+
+<div class="stat">
+<b id="bpm">34</b>
+<span>BPM</span>
+</div>
+
+<div class="stat">
+<b id="level">1</b>
+<span>LVL</span>
+</div>
+
+<div class="stat">
+<b id="status">READY</b>
+<span>MIC</span>
+</div>
+
+</section>
+
+
+<section
+id="highway"
+class="panel highway">
+
+<div class="playline"></div>
+
+<div
+id="overlay"
+class="overlay">
+
+Tap Start, then play each fret when it reaches the glowing line.
+
+<br><br>
+
+Turn your phone sideways for the biggest highway.
+
+</div>
+
+</section>
+
+
+<section class="bottom">
+
+<div class="panel card">
+
+<div class="readouts">
+
+<div class="read">
+<small>HEARD</small>
+<b id="heard">—</b>
+</div>
+
+<div class="read">
+<small>HZ</small>
+<b id="freq">—</b>
+</div>
+
+<div class="read">
+<small>CONF</small>
+<b id="confidence">—</b>
+</div>
+
+<div class="read">
+<small>INPUT</small>
+<b id="input">—</b>
+</div>
+
+</div>
+
+<div
+id="message"
+class="msg">
+
+Clean tone, one note at a time.
+
+</div>
+
+</div>
+
+
+<div class="panel card">
+
+<div class="settings">
+
+<label>
+Speed
+
+<input
+id="speed"
+type="range"
+min="25"
+max="80"
+value="34">
+</label>
+
+
+<label>
+
+<input
+id="adaptive"
+type="checkbox"
+checked>
+
+Auto
+
+</label>
+
+
+<label>
+
+<input
+id="reverse"
+type="checkbox">
+
+Flip
+
+</label>
+
+</div>
+
+
+<div class="meter">
+<div
+id="skill"
+class="fill">
+</div>
+</div>
+
+</div>
+
+</section>
+
+</main>
+
+
+<script>
+(() => {
+
+"use strict";
+
+const $ =
+  id => document.getElementById(id);
+
+const highway =
+  $("highway");
+
+
+/*
+STANDARD GUITAR TUNING
+
+screen top → bottom
+
+1 = high E
+2 = B
+3 = G
+4 = D
+5 = A
+6 = low E
+*/
+
+const tuning = [
+  64,
+  59,
+  55,
+  50,
+  45,
+  40
+];
+
+
+const names = [
+  "C","C#","D","D#",
+  "E","F","F#","G",
+  "G#","A","A#","B"
+];
+
+
+let ctx;
+let stream;
+let source;
+let analyser;
+let data;
+
+let running = false;
+let paused = false;
+
+let lastFrame = 0;
+let lastPitchAt = 0;
+let spawnClock = 0;
+
+let blocks = [];
+
+let score = 0;
+let hits = 0;
+let misses = 0;
+let streak = 0;
+
+let bpm = 34;
+let level = 1;
+let skill = 0;
+
+let recent = [];
+let pitchHistory = [];
+
+
+/*
+CREATE GUITAR STRINGS
+*/
+
+for(let i = 0; i < 6; i++){
+
+  const lane =
+    document.createElement("div");
+
+  lane.className =
+    "lane";
+
+  lane.style.top =
+    (i * 100 / 6) + "%";
+
+
+  const label =
+    document.createElement("div");
+
+  label.className =
+    "label";
+
+  label.textContent =
+    i + 1;
+
+
+  lane.appendChild(label);
+
+  highway.appendChild(lane);
+
+}
+
+
+function midiName(midi){
+
+  return (
+    names[
+      (midi % 12 + 12) % 12
+    ] +
+    (
+      Math.floor(midi / 12) - 1
+    )
+  );
+
+}
+
+
+/*
+SAVE ADAPTIVE PROGRESS
+*/
+
+function save(){
+
+  localStorage.setItem(
+    "guitarCoachV03",
+    JSON.stringify({
+      bpm,
+      level,
+      skill
+    })
+  );
+
+}
+
+
+/*
+LOAD PROGRESS
+*/
+
+try{
+
+  const saved =
+    JSON.parse(
+      localStorage.getItem(
+        "guitarCoachV03"
+      )
+    );
+
+
+  if(saved){
+
+    bpm =
+      Math.max(
+        25,
+        Math.min(
+          80,
+          saved.bpm || 34
+        )
+      );
+
+
+    level =
+      Math.max(
+        1,
+        Math.min(
+          8,
+          saved.level || 1
+        )
+      );
+
+
+    skill =
+      Math.max(
+        0,
+        Math.min(
+          100,
+          saved.skill || 0
+        )
+      );
+
+
+    $("speed").value =
+      bpm;
+
+  }
+
+}catch(error){}
+
+
+function update(){
+
+  const total =
+    hits + misses;
+
+
+  const accuracy =
+    total
+      ? Math.round(
+          hits /
+          total *
+          100
+        )
+      : 100;
+
+
+  $("score").textContent =
+    score;
+
+  $("streak").textContent =
+    streak;
+
+  $("accuracy").textContent =
+    accuracy + "%";
+
+  $("bpm").textContent =
+    bpm;
+
+  $("level").textContent =
+    level;
+
+  $("skill").style.width =
+    skill + "%";
+
+}
+
+
+/*
+CURRENT TRAINING DIFFICULTY
+*/
+
+function difficulty(){
+
+  return {
+
+    maxFret:
+      Math.min(
+        9,
+        2 + level
+      ),
+
+    jump:
+      Math.min(
+        5,
+        1 +
+        Math.floor(
+          level / 2
+        )
+      )
+
+  };
+
+}
+
+
+function position(note){
+
+  const lane =
+    $("reverse").checked
+      ? 5 - note.lane
+      : note.lane;
+
+
+  note.el.style.top =
+    `calc(${lane * 100 / 6}% + ${(100 / 6) / 2}% - 22px)`;
+
+
+  note.el.style.transform =
+    `translateX(${note.x * highway.clientWidth}px)`;
+
+}
+
+
+/*
+GENERATE FRET CHALLENGE
+*/
+
+function addBlock(x = 1.05){
+
+  const diff =
+    difficulty();
+
+
+  const previous =
+    blocks.length
+      ? blocks[
+          blocks.length - 1
+        ]
+      : null;
+
+
+  let lane;
+
+
+  if(previous){
+
+    lane =
+      Math.max(
+        0,
+        Math.min(
+          5,
+          previous.lane +
+          Math.floor(
+            Math.random() *
+            (
+              diff.jump * 2 + 1
+            )
+          ) -
+          diff.jump
+        )
+      );
+
+  }else{
+
+    lane =
+      Math.floor(
+        Math.random() * 6
+      );
+
+  }
+
+
+  if(Math.random() < .2){
+
+    lane =
+      Math.floor(
+        Math.random() * 6
+      );
+
+  }
+
+
+  const fret =
+    Math.floor(
+      Math.random() *
+      (
+        diff.maxFret + 1
+      )
+    );
+
+
+  const element =
+    document.createElement(
+      "div"
+    );
+
+
+  element.className =
+    "block";
+
+
+  element.textContent =
+    fret;
+
+
+  highway.appendChild(
+    element
+  );
+
+
+  const block = {
+
+    lane,
+
+    fret,
+
+    midi:
+      tuning[lane] +
+      fret,
+
+    x,
+
+    el:
+      element,
+
+    judged:
+      false
+
+  };
+
+
+  blocks.push(
+    block
+  );
+
+
+  position(
+    block
+  );
+
+}
+
+
+/*
+BLOCK CURRENTLY AT PLAY LINE
+*/
+
+function currentBlock(){
+
+  let best =
+    null;
+
+  let distance =
+    99;
+
+
+  for(
+    const block of blocks
+  ){
+
+    if(block.judged)
+      continue;
+
+
+    const currentDistance =
+      Math.abs(
+        block.x - .20
+      );
+
+
+    if(
+      currentDistance <
+      distance
+    ){
+
+      best =
+        block;
+
+      distance =
+        currentDistance;
+
+    }
+
+  }
+
+
+  for(
+    const block of blocks
+  ){
+
+    block.el
+      .classList
+      .toggle(
+        "current",
+        block === best &&
+        !block.judged
+      );
+
+  }
+
+
+  return (
+    distance < .13
+      ? best
+      : null
+  );
+
+}
+
+
+/*
+ADAPTIVE COACH
+*/
+
+function adapt(){
+
+  if(recent.length > 14){
+
+    recent.shift();
+
+  }
+
+
+  if(
+    !$("adaptive").checked ||
+    recent.length < 8
+  ){
+
+    update();
+
+    return;
+
+  }
+
+
+  const accuracy =
+    recent.reduce(
+      (a,b) => a + b,
+      0
+    ) /
+    recent.length;
+
+
+  if(
+    accuracy >= .86 &&
+    skill >= 18
+  ){
+
+    bpm =
+      Math.min(
+        80,
+        bpm + 1
+      );
+
+
+    skill =
+      Math.max(
+        0,
+        skill - 7
+      );
+
+
+    if(
+      bpm % 7 === 0
+    ){
+
+      level =
+        Math.min(
+          8,
+          level + 1
+        );
+
+    }
+
+  }
+
+
+  else if(
+    accuracy < .62
+  ){
+
+    bpm =
+      Math.max(
+        25,
+        bpm - 2
+      );
+
+  }
+
+
+  $("speed").value =
+    bpm;
+
+
+  save();
+  update();
+
+}
+
+
+function hit(block){
+
+  if(
+    !block ||
+    block.judged
+  )
+    return;
+
+
+  block.judged =
+    true;
+
+
+  block.el.className =
+    "block hit";
+
+
+  hits++;
+
+  streak++;
+
+
+  score +=
+    100 +
+    streak * 3;
+
+
+  skill =
+    Math.min(
+      100,
+      skill + 2
+    );
+
+
+  recent.push(1);
+
+
+  $("message").textContent =
+    `Correct! String ${block.lane + 1}, fret ${block.fret}`;
+
+
+  $("message").className =
+    "msg good";
+
+
+  adapt();
+
+}
+
+
+function miss(block){
+
+  if(block.judged)
+    return;
+
+
+  block.judged =
+    true;
+
+
+  block.el.className =
+    "block miss";
+
+
+  misses++;
+
+  streak =
+    0;
+
+
+  skill =
+    Math.max(
+      0,
+      skill - 3
+    );
+
+
+  recent.push(0);
+
+
+  $("message").textContent =
+    `Missed string ${block.lane + 1}, fret ${block.fret}`;
+
+
+  $("message").className =
+    "msg bad";
+
+
+  adapt();
+
+}
+
+
+/*
+WORKING V0.2.2 PITCH DETECTOR
+*/
+
+function detectPitch(
+  audio,
+  sampleRate
+){
+
+  let rms =
+    0;
+
+
+  for(
+    const value of audio
+  ){
+
+    rms +=
+      value *
+      value;
+
+  }
+
+
+  rms =
+    Math.sqrt(
+      rms /
+      audio.length
+    );
+
+
+  if(rms < .003){
+
+    return null;
+
+  }
+
+
+  const minimumLag =
+    Math.floor(
+      sampleRate /
+      1050
+    );
+
+
+  const maximumLag =
+    Math.min(
+
+      Math.floor(
+        sampleRate /
+        70
+      ),
+
+      Math.floor(
+        audio.length /
+        2
+      )
+
+    );
+
+
+  let bestLag =
+    -1;
+
+
+  let best =
+    0;
+
+
+  for(
+    let lag =
+      minimumLag;
+
+    lag <= maximumLag;
+
+    lag++
+  ){
+
+    let sum =
+      0;
+
+    let aTotal =
+      0;
+
+    let bTotal =
+      0;
+
+
+    for(
+      let i = 0;
+
+      i <
+      audio.length -
+      lag;
+
+      i++
+    ){
+
+      const a =
+        audio[i];
+
+
+      const b =
+        audio[
+          i + lag
+        ];
+
+
+      sum +=
+        a * b;
+
+
+      aTotal +=
+        a * a;
+
+
+      bTotal +=
+        b * b;
+
+    }
+
+
+    const correlation =
+      sum /
+      Math.sqrt(
+        aTotal *
+        bTotal ||
+        1
+      );
+
+
+    if(
+      correlation >
+      best
+    ){
+
+      best =
+        correlation;
+
+
+      bestLag =
+        lag;
+
+    }
+
+  }
+
+
+  if(
+    bestLag < 0 ||
+    best < .62
+  ){
+
+    return null;
+
+  }
+
+
+  let finalLag =
+    bestLag;
+
+
+  if(
+    bestLag >
+    minimumLag &&
+
+    bestLag <
+    maximumLag
+  ){
+
+    function correlationAt(
+      lag
+    ){
+
+      let sum =
+        0;
+
+      let aTotal =
+        0;
+
+      let bTotal =
+        0;
+
+
+      for(
+        let i = 0;
+
+        i <
+        audio.length -
+        lag;
+
+        i++
+      ){
+
+        const a =
+          audio[i];
+
+
+        const b =
+          audio[
+            i + lag
+          ];
+
+
+        sum +=
+          a * b;
+
+
+        aTotal +=
+          a * a;
+
+
+        bTotal +=
+          b * b;
+
+      }
+
+
+      return (
+        sum /
+        Math.sqrt(
+          aTotal *
+          bTotal ||
+          1
+        )
+      );
+
+    }
+
+
+    const left =
+      correlationAt(
+        bestLag - 1
+      );
+
+
+    const middle =
+      correlationAt(
+        bestLag
+      );
+
+
+    const right =
+      correlationAt(
+        bestLag + 1
+      );
+
+
+    const denominator =
+      left -
+      2 *
+      middle +
+      right;
+
+
+    if(denominator){
+
+      finalLag =
+        bestLag +
+        .5 *
+        (
+          left -
+          right
+        ) /
+        denominator;
+
+    }
+
+  }
+
+
+  return {
+
+    freq:
+      sampleRate /
+      finalLag,
+
+    confidence:
+      best,
+
+    rms
+
+  };
+
+}
+
+
+/*
+PROCESS DETECTED NOTE
+*/
+
+function processPitch(
+  time
+){
+
+  if(
+    time -
+    lastPitchAt <
+    85
+  ){
+
+    return;
+
+  }
+
+
+  lastPitchAt =
+    time;
+
+
+  const result =
+    detectPitch(
+      data,
+      ctx.sampleRate
+    );
+
+
+  if(!result){
+
+    $("confidence")
+      .textContent =
+      "unstable";
+
+    return;
+
+  }
+
+
+  const rawMidi =
+    69 +
+    12 *
+    Math.log2(
+      result.freq /
+      440
+    );
+
+
+  const midi =
+    Math.round(
+      rawMidi
+    );
+
+
+  pitchHistory.push(
+    midi
+  );
+
+
+  if(
+    pitchHistory.length >
+    5
+  ){
+
+    pitchHistory.shift();
+
+  }
+
+
+  const counts = {};
+
+
+  for(
+    const reading of
+    pitchHistory
+  ){
+
+    counts[reading] =
+      (
+        counts[reading] ||
+        0
+      ) + 1;
+
+  }
+
+
+  const stableMidi =
+    Number(
+      Object
+        .keys(counts)
+        .sort(
+          (a,b) =>
+            counts[b] -
+            counts[a]
+        )[0]
+    );
+
+
+  $("heard").textContent =
+    midiName(
+      stableMidi
+    );
+
+
+  $("freq").textContent =
+    result.freq
+      .toFixed(1) +
+    " Hz";
+
+
+  $("confidence").textContent =
+    Math.round(
+      result.confidence *
+      100
+    ) +
+    "%";
+
+
+  $("input").textContent =
+    result.rms
+      .toFixed(3);
+
+
+  const target =
+    currentBlock();
+
+
+  if(
+    target &&
+    stableMidi ===
+    target.midi
+  ){
+
+    hit(
+      target
+    );
+
+  }
+
+}
+
+
+/*
+GAME LOOP
+*/
+
+function frame(time){
+
+  if(!running)
+    return;
+
+
+  requestAnimationFrame(
+    frame
+  );
+
+
+  if(paused){
+
+    lastFrame =
+      time;
+
+    return;
+
+  }
+
+
+  const delta =
+    Math.min(
+      .05,
+
+      (
+        time -
+        lastFrame
+      ) /
+      1000 ||
+      0
+    );
+
+
+  lastFrame =
+    time;
+
+
+  analyser
+    .getFloatTimeDomainData(
+      data
+    );
+
+
+  const movementSpeed =
+    highway.clientWidth *
+    (
+      bpm /
+      60
+    ) /
+    3.4;
+
+
+  for(
+    const block of
+    blocks
+  ){
+
+    block.x -=
+      movementSpeed *
+      delta /
+      highway.clientWidth;
+
+
+    position(
+      block
+    );
+
+
+    if(
+      !block.judged &&
+      block.x < .12
+    ){
+
+      miss(
+        block
+      );
+
+    }
+
+  }
+
+
+  blocks =
+    blocks.filter(
+      block => {
+
+        if(
+          block.x <
+          -.09
+        ){
+
+          block.el
+            .remove();
+
+          return false;
+
+        }
+
+        return true;
+
+      }
+    );
+
+
+  spawnClock -=
+    delta;
+
+
+  if(
+    spawnClock <=
+    0
+  ){
+
+    addBlock();
+
+
+    spawnClock =
+      (
+        60 /
+        bpm
+      ) *
+      2.3;
+
+  }
+
+
+  processPitch(
+    time
+  );
+
+
+  currentBlock();
+
+  update();
+
+}
+
+
+/*
+START MICROPHONE
+*/
+
+async function start(){
+
+  try{
+
+    stream =
+      await navigator
+        .mediaDevices
+        .getUserMedia({
+
+          audio:true,
+
+          video:false
+
+        });
+
+
+    ctx =
+      new (
+        window.AudioContext ||
+        window.webkitAudioContext
+      )();
+
+
+    await ctx.resume();
+
+
+    source =
+      ctx
+        .createMediaStreamSource(
+          stream
+        );
+
+
+    analyser =
+      ctx
+        .createAnalyser();
+
+
+    analyser.fftSize =
+      2048;
+
+
+    analyser
+      .smoothingTimeConstant =
+      0;
+
+
+    source.connect(
+      analyser
+    );
+
+
+    data =
+      new Float32Array(
+        analyser.fftSize
+      );
+
+
+    running =
+      true;
+
+
+    $("overlay")
+      .style
+      .display =
+      "none";
+
+
+    $("start")
+      .disabled =
+      true;
+
+
+    $("pause")
+      .disabled =
+      false;
+
+
+    $("status")
+      .textContent =
+      "LISTEN";
+
+
+    lastFrame =
+      performance.now();
+
+
+    addBlock(.55);
+
+    addBlock(.82);
+
+    addBlock(1.09);
+
+
+    requestAnimationFrame(
+      frame
+    );
+
+
+  }catch(error){
+
+    $("overlay")
+      .textContent =
+      "Microphone failed: " +
+      (
+        error.message ||
+        error
+      );
+
+
+    $("status")
+      .textContent =
+      "ERROR";
+
+  }
+
+}
+
+
+/*
+RESET
+*/
+
+function reset(){
+
+  for(
+    const block of
+    blocks
+  ){
+
+    block.el
+      .remove();
+
+  }
+
+
+  blocks = [];
+
+  score = 0;
+
+  hits = 0;
+
+  misses = 0;
+
+  streak = 0;
+
+  recent = [];
+
+  spawnClock = 0;
+
+
+  update();
+
+}
+
+
+/*
+CONTROLS
+*/
+
+$("start")
+.addEventListener(
+  "click",
+  start
+);
+
+
+$("pause")
+.addEventListener(
+  "click",
+  () => {
+
+    paused =
+      !paused;
+
+
+    $("pause")
+      .textContent =
+      paused
+        ? "Resume"
+        : "Pause";
+
+
+    $("status")
+      .textContent =
+      paused
+        ? "PAUSED"
+        : "LISTEN";
+
+  }
+);
+
+
+$("reset")
+.addEventListener(
+  "click",
+  reset
+);
+
+
+$("speed")
+.addEventListener(
+  "input",
+  event => {
+
+    bpm =
+      Number(
+        event.target
+          .value
+      );
+
+
+    save();
+
+    update();
+
+  }
+);
+
+
+$("reverse")
+.addEventListener(
+  "change",
+  () => {
+
+    blocks.forEach(
+      position
+    );
+
+  }
+);
+
+
+update();
+
+})();
+</script>
+
+</body>
+</html>
